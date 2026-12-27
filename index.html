@@ -127,7 +127,7 @@ const GAMES={
   cards:{name:"Картки",info:"Згадай переклад і переверни",min:1},
   quiz:{name:"Вибір із 4",info:"На час, із серією правильних",min:4},
   pairs:{name:"Знайди пару",info:"З'єднай англійські слова з українськими",min:3},
-  gap:{name:"Пропущене слово",info:"Впиши слово в речення",min:1}
+  gap:{name:"Впиши слово",info:"Бачиш українською, пишеш англійською",min:1}
 };
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -590,26 +590,22 @@ function playPairs(G){
   show();
 }
 function playGap(G){
-  const gapOf=x=>x.ex&&findForm(x.w,x.ex);
-  const withEx=pick(10,gapOf),list=[...withEx,...pick(10-withEx.length,x=>!gapOf(x))];let i=0;
+  const list=pick(10);let i=0;
   const show=()=>{
     if(i>=list.length)return finish(G);
-    const x=list[i],m=gapOf(x),answer=m?m.s:x.w;let hints=0,over=false;
-    let q;
-    if(m)q=`<p class="gapline" lang="en">${esc(x.ex.slice(0,m.i))}<span class="gap" id="hole">&nbsp;</span>${esc(x.ex.slice(m.i+m.s.length))}</p><small>${esc(x.tr)}</small>`;
-    else{const d=x.def&&findForm(x.w,x.def),def=d?x.def.slice(0,d.i)+"…"+x.def.slice(d.i+d.s.length):x.def;
-      q=`<div class="big">${esc(x.tr)}</div>${def?`<p lang="en">${esc(def)}</p>`:""}<span class="gap" id="hole">&nbsp;</span>`}
-    frame(G,i/list.length,`<section class="card q">${q}</section><form id="gf" class="card"><input id="g" type="text" lang="en" placeholder="Впиши слово" aria-label="Пропущене слово" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row even"><button type="button" id="hint">Підказка</button><button class="primary" id="chk">Перевірити</button></div></form><div id="after"></div>`);
+    const x=list[i],answer=x.w;let hints=0,over=false;
+    frame(G,i/list.length,`<section class="card q"><div class="big">${esc(x.tr)}</div>${x.pos?`<small>${POS[x.pos]}</small>`:""}<span class="gap" id="hole">&nbsp;</span></section><form id="gf" class="card"><input id="g" type="text" lang="en" placeholder="Впиши англійською" aria-label="Слово англійською" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row even"><button type="button" id="hint">Підказка</button><button class="primary" id="chk">Перевірити</button></div></form><div id="after"></div>`);
     const inp=$("#g");inp.focus({preventScroll:true});
-    const end=ok=>{
+    const end=(ok,other)=>{
       over=true;G.mark(x,ok);i++;$("#hole").textContent=answer;$("#gf").hidden=true;
-      $("#after").innerHTML=`<section class="card"><h2>${ok?"Правильно":"Правильна відповідь: "+esc(answer)}</h2>${ok&&norm(inp.value)!==norm(answer)?`<small>У реченні форма «${esc(answer)}»</small>`:""}${hints&&!ok?"<small>Зараховано як помилку, бо слово відкрито підказками</small>":""}<div class="row even"><button id="say">Прослухати</button><button class="primary" id="nx">Далі</button></div></section>`;
+      $("#after").innerHTML=`<section class="card"><h2>${ok?"Правильно":"Правильна відповідь: "+esc(answer)}</h2>${other?`<small>«${esc(other.w)}» має такий самий переклад, тож теж підходить. Тут було «${esc(answer)}».</small>`:""}${x.ex?`<p lang="en">${esc(x.ex)}</p>`:""}<div class="row even"><button id="say">Прослухати</button><button class="primary" id="nx">Далі</button></div></section>`;
       $("#say").onclick=()=>say(x);$("#nx").onclick=show;$("#nx").focus();
     };
     $("#hint").onclick=()=>{hints++;if(hints>=answer.length)return end(false);$("#hole").textContent=answer.slice(0,hints)+"…";inp.focus()};
     $("#gf").onsubmit=e=>{e.preventDefault();if(over)return;const v=norm(inp.value);if(!v)return;
-      const e2=findEntry(x.w),alts=e2?e2.forms.map(norm):[];
-      end(v===norm(answer)||v===norm(x.w)||alts.includes(v))};
+      const en=findEntry(x.w);
+      if(v===norm(answer)||(en&&en.forms.some(f=>norm(f)===v)))return end(true);
+      const other=db.words.find(y=>norm(y.w)===v&&norm(y.tr)===norm(x.tr));end(!!other,other)};
   };
   show();
 }
