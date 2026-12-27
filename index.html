@@ -93,6 +93,7 @@ body.play nav{display:none}
 #toast button{background:none;color:inherit;font-weight:700;min-height:44px;padding:0 8px;text-decoration:underline}
 #update{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:528px;margin:auto;z-index:6;background:var(--accent-2);color:var(--on-accent-2);font-weight:650}
 a{color:var(--accent)}
+.wrong{color:var(--accent-2)}
 .ext{font-size:14px;min-height:44px;display:flex;align-items:center}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;color:var(--text);font-size:16px}
 .switch input{width:24px;height:24px;accent-color:var(--accent)}
@@ -382,7 +383,6 @@ async function fetchInfo(){
   if(t.status==="rejected")n.push(t.reason.message==="quota"?"Безкоштовний ліміт перекладів на сьогодні вичерпано. Подивись у Google Перекладачі або впиши переклад вручну.":"Не вдалося отримати переклад, впиши його вручну.");
   else if(!f.trs.length)n.push("Перекладу не знайдено, впиши його вручну.");
   if(d.status==="rejected")n.push("Приклад і транскрипція зараз недоступні.");
-  else if(!f.senses.some(s=>s.ex)&&!f.ex)n.push("Готового прикладу немає, можна додати свій.");
   f.note=(!navigator.onLine&&n.length?"Немає інтернету. ":"")+n.join(" ");f.failed=t.status==="rejected"||d.status==="rejected";sync();
 }
 function useSense(){const f=form,s=f.senses[f.si];if(!s)return;if(!f.dirty.ex)f.ex=s.ex;if(!f.dirty.def)f.def=s.def;if(s.pos)f.pos=s.pos}
@@ -597,11 +597,11 @@ function playGap(G){
     frame(G,i/list.length,`<section class="card q"><div class="big">${esc(x.tr)}</div>${x.pos?`<small>${POS[x.pos]}</small>`:""}<span class="gap" id="hole">&nbsp;</span></section><form id="gf" class="card"><input id="g" type="text" lang="en" placeholder="Впиши англійською" aria-label="Слово англійською" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row even"><button type="button" id="hint">Підказка</button><button class="primary" id="chk">Перевірити</button></div></form><div id="after"></div>`);
     const inp=$("#g");inp.focus({preventScroll:true});
     const end=(ok,other)=>{
-      over=true;G.mark(x,ok);i++;$("#hole").textContent=answer;$("#gf").hidden=true;
-      $("#after").innerHTML=`<section class="card"><h2>${ok?"Правильно":"Правильна відповідь: "+esc(answer)}</h2>${other?`<small>«${esc(other.w)}» має такий самий переклад, тож теж підходить. Тут було «${esc(answer)}».</small>`:""}${x.ex?`<p lang="en">${esc(x.ex)}</p>`:""}<div class="row even"><button id="say">Прослухати</button><button class="primary" id="nx">Далі</button></div></section>`;
+      const typed=inp.value.trim();over=true;G.mark(x,ok);i++;$("#hole").textContent=answer;$("#gf").hidden=true;
+      $("#after").innerHTML=`<section class="card">${ok?"<h2>Правильно</h2>":`<h2 class="wrong">Неправильно</h2>${typed?`<div class="big wrong"><s>${esc(typed)}</s></div>`:""}<p>Правильна відповідь: <b>${esc(answer)}</b></p>`}${other?`<small>«${esc(other.w)}» має такий самий переклад, тож теж підходить. Тут було «${esc(answer)}».</small>`:""}${x.ex?`<p lang="en">${esc(x.ex)}</p>`:""}<div class="row even"><button id="say">Прослухати</button><button class="primary" id="nx">Далі</button></div></section>`;
       $("#say").onclick=()=>say(x);$("#nx").onclick=show;$("#nx").focus();
     };
-    $("#hint").onclick=()=>{hints++;if(hints>=answer.length)return end(false);$("#hole").textContent=answer.slice(0,hints)+"…";inp.focus()};
+    $("#hint").onclick=()=>{hints++;if(hints>=answer.length){inp.value="";return end(false)}$("#hole").textContent=answer.slice(0,hints)+"…";inp.focus()};
     $("#gf").onsubmit=e=>{e.preventDefault();if(over)return;const v=norm(inp.value);if(!v)return;
       const en=findEntry(x.w);
       if(v===norm(answer)||(en&&en.forms.some(f=>norm(f)===v)))return end(true);
