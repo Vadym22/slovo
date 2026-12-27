@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
+<title>Slovo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e0f13; --card:#1a1c23; --control:#262933;
+  --text:#f4f5f7; --muted:#9a9da8;
+  --accent:#d4f53c; --on-accent:#14160a;
+  --accent-2:#ff6fae; --on-accent-2:#2a0616;
+  --warn-bg:#4a1f24; --warn-text:#ffd9dc;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+body.play main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0}
+p{margin:0}
+small,.muted{color:var(--muted)}
+small{font-size:13px}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:16px;background:var(--control);min-height:48px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=search],textarea{width:100%;border:1px solid transparent;border-radius:16px;background:var(--control);padding:12px 14px;min-height:48px}
+textarea{resize:vertical;min-height:76px;display:block}
+input:focus,textarea:focus{outline:0;border-color:var(--accent)}
+.card{background:var(--card);border-radius:24px;padding:16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{border-radius:24px;padding:16px;min-height:132px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-weight:650;font-size:18px;line-height:1.2}
+.tile small{display:block;color:inherit;font-weight:500;margin-top:4px}
+.primary{background:var(--accent);color:var(--on-accent);font-weight:650}
+.pink{background:var(--accent-2);color:var(--on-accent-2);font-weight:650}
+svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.game{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border-radius:24px;padding:16px;width:100%}
+.game svg{color:var(--accent)}
+.game b,.game small{display:block}
+.row{display:flex;gap:12px;align-items:center}
+.row>.grow{flex:1;min-width:0}
+.row.even>*{flex:1}
+.warn{background:var(--warn-bg);color:var(--warn-text);border-radius:16px;padding:12px 14px}
+.badge{font-size:12px;font-weight:700;background:var(--control);color:var(--accent);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.sugs{display:grid;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+.sugs button{background:none;border-radius:12px;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 6px}
+.sugs button span:first-child{flex:1}
+.sugs mark{background:none;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:650}
+label{display:grid;gap:6px;color:var(--muted);font-size:14px}
+label>*{color:var(--text);font-size:16px}
+.icon{width:48px;padding:0;display:grid;place-items:center;flex:none}
+.icon svg{width:22px;height:22px}
+.item{background:none;border-radius:0;padding:12px 0;min-height:56px;width:100%;text-align:left}
+.item b,.item small{display:block}
+.list>.row+.row{border-top:1px solid var(--control)}
+.dots{display:flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--control)}
+.dots i.on{background:var(--accent)}
+nav{position:fixed;inset:auto 0 0;background:var(--card);padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:2}
+nav div{max-width:528px;margin:auto;display:flex;gap:8px}
+nav a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px;border-radius:14px;color:var(--muted);text-decoration:none;font-size:12px}
+nav a[aria-current]{color:var(--accent)}
+nav svg{width:24px;height:24px}
+body.play nav{display:none}
+.bar{height:6px;border-radius:3px;background:var(--control);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;border-radius:3px}
+.bar.time i{background:var(--accent-2);width:100%}
+.flash{min-height:44vh;align-content:center;justify-items:center;text-align:center;width:100%;border-radius:24px;background:var(--card);padding:24px}
+.big{font-size:32px;font-weight:700;line-height:1.2}
+.q{min-height:160px;align-content:center;justify-items:center;text-align:center}
+.opts{display:grid;gap:12px}
+.opts button{min-height:56px;background:var(--card);border:2px solid transparent}
+.opts .good,.pairs .good{border-color:var(--accent);color:var(--accent)}
+.opts .bad,.pairs .bad{border-color:var(--accent-2);color:var(--accent-2)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:1fr}
+.pairs button{background:var(--card);border:2px solid transparent;min-height:72px;padding:8px;line-height:1.25;font-size:15px}
+.pairs .sel{border-color:var(--text)}
+.pairs .done{opacity:.3}
+.gapline{font-size:20px;line-height:1.5}
+.gap{display:inline-block;min-width:80px;border-bottom:3px solid var(--accent);color:var(--accent);font-weight:700;text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--text);color:var(--bg);border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}
+#toast button{background:none;color:inherit;font-weight:700;min-height:44px;padding:0 8px;text-decoration:underline}
+#update{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));max-width:528px;margin:auto;z-index:6;background:var(--accent-2);color:var(--on-accent-2);font-weight:650}
+a{color:var(--accent)}
+.ext{font-size:14px;min-height:44px;display:flex;align-items:center}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;color:var(--text);font-size:16px}
+.switch input{width:24px;height:24px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Розділи"><div>
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Головна</a>
+  <a href="#words"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Слова</a>
+  <a href="#settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Налаштування</a>
+</div></nav>
+<div id="toast" role="status" hidden></div>
+<button id="update" hidden onclick="location.reload()">Є нова версія. Оновити</button>
+<script>
+"use strict";
+const APP="slovo",KEY="slovo:data:v1",DAY=864e5;
+const LEVELS=["A1","A2","B1","B2","C1","C2"];
+const POS={n:"іменник",v:"дієслово",adj:"прикметник",adv:"прислівник",pron:"займенник",prep:"прийменник",det:"означник",conj:"сполучник",num:"числівник",int:"вигук"};
+const POS_EN={noun:"n",verb:"v",adjective:"adj",adverb:"adv",pronoun:"pron",preposition:"prep",determiner:"det",conjunction:"conj",numeral:"num",interjection:"int"};
+const STEPS=[0,1,3,7,14,30,60]; // дні до наступного повторення
+const ICON={
+  add:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  cards:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="12" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg>',
+  quiz:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  pairs:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h4a2 2 0 0 1 2 2v0M15 17h-4a2 2 0 0 1-2-2"/></svg>',
+  gap:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h4M16 17h4M10 19h4"/></svg>',
+  say:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const GAMES={
+  cards:{name:"Картки",info:"Згадай переклад і переверни",min:1},
+  quiz:{name:"Вибір із 4",info:"На час, із серією правильних",min:4},
+  pairs:{name:"Знайди пару",info:"З'єднай англійські слова з українськими",min:3},
+  gap:{name:"Пропущене слово",info:"Впиши слово в речення",min:1}
+};
+
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).trim().toLowerCase().replace(/[’ʼ`]/g,"'").replace(/\s+/g," ");
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayStart=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addDays=n=>{const d=new Date(dayStart());d.setDate(d.getDate()+n);return d.getTime()};
+const unit=(...a)=>plural(...a).split(" ")[1];
+function plural(n,one,few,many){const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many)}
+const nWords=n=>plural(n,"слово","слова","слів");
+
+/* ---------- дані ---------- */
+const S=v=>typeof v==="string"?v.slice(0,2000):"";
+const N=(v,d=0)=>Number.isFinite(v)?v:d;
+function cleanWord(x){
+  if(!x||typeof x!=="object"||!S(x.w).trim()||!S(x.tr).trim())return null;
+  return{id:S(x.id)||newId(),w:S(x.w).trim(),tr:S(x.tr).trim(),ex:S(x.ex),def:S(x.def),ipa:S(x.ipa),
+    audio:/^https:\/\//.test(S(x.audio))?x.audio:"",pos:POS[x.pos]?x.pos:"",lvl:LEVELS.includes(x.lvl)?x.lvl:"",
+    added:N(x.added,Date.now()),box:Math.min(STEPS.length-1,Math.max(0,Math.round(N(x.box)))),due:N(x.due),ok:N(x.ok),bad:N(x.bad)};
+}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+let broken=false;
+function load(){
+  const d={words:[],levels:[...LEVELS],timer:true,days:{}};
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);if(raw)Object.assign(d,fix(JSON.parse(raw)))}
+  catch(e){broken=true;try{if(raw)localStorage.setItem(KEY+":broken",raw)}catch(_){}}
+  return d;
+}
+function fix(j){
+  const r={words:(Array.isArray(j.words)?j.words:[]).map(cleanWord).filter(Boolean)};
+  if(Array.isArray(j.levels))r.levels=LEVELS.filter(l=>j.levels.includes(l));
+  if(typeof j.timer==="boolean")r.timer=j.timer;
+  if(j.days&&typeof j.days==="object")r.days=Object.fromEntries(Object.entries(j.days).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(v)));
+  return r;
+}
+const db=load();
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+  catch(e){toast("Не вдалося зберегти: на телефоні бракує місця для даних");return false}
+}
+function streak(){let n=0;const d=new Date();if(!db.days[dayKey(d)])d.setDate(d.getDate()-1);while(db.days[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+const dueWords=()=>db.words.filter(x=>x.due<=Date.now());
+function grade(word,ok){
+  const x=db.words.find(y=>y.id===word.id);if(!x)return;
+  if(ok){x.ok++;if(x.due<=Date.now()){x.box=Math.min(STEPS.length-1,x.box+1);x.due=addDays(STEPS[x.box])}}
+  else{x.bad++;x.box=Math.max(0,x.box-2);x.due=Date.now()}
+  const k=dayKey(Date.now());db.days[k]=(db.days[k]||0)+1;save();
+}
+function pick(n,filter=()=>true){
+  const pool=db.words.filter(filter),now=Date.now();
+  const rank=x=>x.due<=now?x.box+Math.random():100+Math.random()/(1+x.bad/(1+x.ok));
+  return pool.map(x=>[rank(x),x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(p=>p[1]);
+}
+
+/* ---------- список підказок ---------- */
+let dict=null,dictErr=false;
+const dictReady=fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{
+  dict=a.map(s=>{const[w,p,alt]=s.split("|");
+    return{w,forms:[w,...(alt?alt.split("/"):[])],pos:p.split(",").map(q=>{const i=q.indexOf(":");return[q.slice(0,i),q.slice(i+1)]})}});
+}).catch(()=>{dictErr=true});
+function entryLevel(e){return e.pos.map(p=>p[1]).filter(l=>db.levels.includes(l)).sort()[0]||""}
+function suggest(q,max=40){
+  if(!dict||!q)return[];
+  const out=[];
+  for(const e of dict){
+    const l=entryLevel(e);if(!l)continue;
+    const f=e.forms.find(x=>x.toLowerCase().startsWith(q));
+    if(f)out.push({e,f,l});
+  }
+  return out.sort((a,b)=>(b.f.toLowerCase()===q)-(a.f.toLowerCase()===q)).slice(0,max);
+}
+function dist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return 9;
+  let p=Array.from({length:b.length+1},(_,i)=>i),pp=null;
+  for(let i=1;i<=a.length;i++){
+    const c=[i];let m=i;
+    for(let j=1;j<=b.length;j++){
+      c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(pp&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);
+      m=Math.min(m,c[j]);
+    }
+    if(m>max)return 9;pp=p;p=c;
+  }
+  return p[b.length];
+}
+function similar(q){
+  if(!dict||q.length<4)return[];
+  const max=q.length>6?2:1,out=[];
+  for(const e of dict){const l=entryLevel(e);if(!l)continue;const d=dist(q,e.w.toLowerCase(),max);if(d<=max)out.push({e,f:e.w,l,d})}
+  return out.sort((a,b)=>a.d-b.d).slice(0,5);
+}
+const findEntry=w=>dict&&dict.find(e=>e.forms.some(f=>f.toLowerCase()===norm(w)));
+
+/* ---------- онлайн-сервіси ---------- */
+async function getJSON(url,signal){
+  const t=new AbortController(),stop=()=>t.abort(),h=setTimeout(stop,9000);
+  signal.addEventListener("abort",stop);
+  try{const r=await fetch(url,{signal:t.signal,referrerPolicy:"no-referrer"});
+    if(r.status===404)return null;if(r.status===429)throw new Error("quota");if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
+  finally{clearTimeout(h);signal.removeEventListener("abort",stop)}
+}
+async function translate(w,verb,signal){
+  const ask=async q=>{
+    const j=await getJSON("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q)+"&langpair=en%7Cuk",signal);
+    if(!j)return[];
+    const own=(Array.isArray(j.matches)?j.matches:[]).filter(m=>norm(m.segment||"").replace(/[.!?]$/,"")===norm(q))
+      .sort((a,b)=>(b.match-a.match)||(b.quality-a.quality)).map(m=>m.translation);
+    const list=[j.responseData&&j.responseData.translatedText,...own];
+    if(j.quotaFinished&&!list.some(isUk))throw new Error("quota");
+    return list;
+  };
+  const rs=await Promise.allSettled([...(verb?[ask("to "+w)]:[]),ask(w)]);
+  if(rs.every(r=>r.status==="rejected"))throw rs[0].reason;
+  const seen=new Set();
+  return rs.flatMap(r=>r.value||[]).filter(isUk).map(s=>s.replace(/\s*\(-[^)]*\)/g,"").trim().replace(/[.;,]+$/,""))
+    .map(s=>/^[А-ЯІЇЄҐ][а-яіїєґ'’ -]*$/.test(s)&&!/^[A-Z]/.test(w)?s[0].toLowerCase()+s.slice(1):s)
+    .filter(s=>s.length<60&&!seen.has(s.toLowerCase())&&seen.add(s.toLowerCase())).slice(0,5);
+}
+const isUk=s=>typeof s==="string"&&/[а-яіїєґ]/i.test(s)&&!/[ыэъё]/i.test(s);
+async function lookup(w,signal){
+  const j=await getJSON("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w),signal);
+  if(!Array.isArray(j))return{ipa:"",audio:"",senses:[]};
+  const ph=j.flatMap(e=>e.phonetics||[]);
+  const audios=ph.map(p=>p.audio).filter(Boolean).map(a=>a.startsWith("//")?"https:"+a:a).filter(a=>a.startsWith("https://"));
+  const senses=j.flatMap(e=>(e.meanings||[]).flatMap(m=>(m.definitions||[]).map(d=>({pos:POS_EN[m.partOfSpeech]||"",def:d.definition||"",ex:d.example||""}))));
+  const good=s=>s.ex&&s.ex.length<220&&findForm(w,s.ex)?1:0;
+  senses.forEach(s=>{if(!good(s))s.ex=""});
+  return{ipa:(ph.find(p=>p.text)||{}).text||(j.find(e=>e.phonetic)||{}).phonetic||"",
+    audio:audios.find(a=>/-us\.mp3$/.test(a))||audios[0]||"",
+    senses:senses.map((s,i)=>[s,i]).sort((a,b)=>good(b[0])-good(a[0])||a[1]-b[1]).map(p=>p[0]).slice(0,12)};
+}
+
+/* ---------- форми слова в реченні ---------- */
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function wordForms(w){
+  const[a,...rest]=w.toLowerCase().split(" "),f=new Set([a,a+"s",a+"es",a+"ed",a+"ing",a+"d",a+"'s"]);
+  if(/e$/.test(a)){f.add(a.slice(0,-1)+"ing")}
+  if(/ie$/.test(a))f.add(a.slice(0,-2)+"ying");
+  if(/[^aeiou]y$/.test(a)){f.add(a.slice(0,-1)+"ies");f.add(a.slice(0,-1)+"ied")}
+  if(/[aeiou][bdgklmnprt]$/.test(a)){const c=a.slice(-1);f.add(a+c+"ed");f.add(a+c+"ing")}
+  const tail=rest.length?" "+rest.join(" "):"";
+  return[...f].map(x=>x+tail).sort((x,y)=>y.length-x.length);
+}
+function findForm(w,text){
+  const m=new RegExp("(^|[^\\p{L}])("+wordForms(w).map(reEsc).join("|")+")(?![\\p{L}])","iu").exec(String(text).replace(/’/g,"'"));
+  return m?{i:m.index+m[1].length,s:m[2]}:null;
+}
+
+/* ---------- звук і повідомлення ---------- */
+let player=null;
+function say(x){
+  if(player){player.pause();player=null}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  const tts=()=>{
+    if(!window.speechSynthesis)return toast("На цьому пристрої немає озвучки");
+    const u=new SpeechSynthesisUtterance(x.w);u.lang="en-US";u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  };
+  if(x.audio&&navigator.onLine){const p=player=new Audio(x.audio);p.play().catch(()=>{if(player===p)tts()})}else tts();
+}
+let toastT;
+function toast(text,label,fn){
+  const t=$("#toast");clearTimeout(toastT);t.innerHTML="<span>"+esc(text)+"</span>";
+  if(label){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}
+  t.hidden=false;toastT=setTimeout(()=>t.hidden=true,label?7000:3500);
+}
+
+/* ---------- навігація ---------- */
+let game=null;
+const go=h=>{if(location.hash==="#"+h)route();else location.hash=h};
+function route(){
+  if(game){game.stop();game=null}
+  if(form&&form.ctl)form.ctl.abort();
+  const[v,arg]=(location.hash.slice(1)||"home").split("/");
+  const views={home,add:()=>add(arg),words,settings,play:()=>play(arg)};
+  document.body.classList.toggle("play",v==="play"||v==="add");
+  $$("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  (views[v]||home)();window.scrollTo(0,0);
+}
+const head=(title,sub="")=>`<header>${sub?`<small>${esc(sub)}</small>`:""}<h1>${esc(title)}</h1></header>`;
+const closeHead=title=>`<header class="row"><h1 class="grow">${esc(title)}</h1><button class="icon" data-close aria-label="Закрити">${ICON.back}</button></header>`;
+app.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]"))return go(form&&location.hash.startsWith("#add/")?"words":"home");
+  const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
+});
+
+function home(){
+  const total=db.words.length,due=dueWords().length,known=db.words.filter(x=>x.box>=4).length,st=streak(),today=db.days[dayKey(Date.now())]||0;
+  const date=new Date().toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"});
+  app.innerHTML=head("Slovo",date)+
+  (broken?`<div class="warn">Збережені дані не вдалося прочитати. Якщо маєш файл експорту, віднови слова в налаштуваннях.</div>`:"")+
+  `<div class="tiles"><button class="tile primary" data-go="add">${ICON.add}<span>Додати слово<small>${total?nWords(total)+" у словнику":"Почни з першого"}</small></span></button>
+  <button class="tile pink" data-go="play/cards" ${total?"":"disabled"}>${ICON.cards}<span>Повторити<small>${due?nWords(due)+" на сьогодні":total?"На сьогодні все":"Спершу додай слова"}</small></span></button></div>
+  <section class="card stats"><div><b>${st}</b><small>${unit(st,"день","дні","днів")} поспіль</small></div><div><b>${today}</b><small>${unit(today,"відповідь","відповіді","відповідей")} сьогодні</small></div><div><b>${known}</b><small>вивчено</small></div></section>
+  <h2>Ігри</h2>`+Object.entries(GAMES).map(([k,g])=>{
+    const off=total<g.min;
+    return`<button class="game" data-go="play/${k}" ${off?"disabled":""}>${ICON[k]}<span><b>${g.name}</b><small>${off?"Потрібно щонайменше "+nWords(g.min):g.info}</small></span></button>`}).join("");
+}
+
+/* ---------- додавання й редагування ---------- */
+let form=null;
+const blank=()=>({w:"",tr:"",ex:"",def:"",ipa:"",audio:"",pos:"",lvl:"",step:1,dirty:{},trs:[],senses:[],si:0,state:"",note:""});
+function add(id){
+  if(id){const x=db.words.find(y=>y.id===id);if(!x)return go("words");form={...blank(),...x,id,step:2,dirty:{tr:1,ex:1,def:1}}}
+  else if(!form||form.id)form=blank();
+  form.step===1?addSearch():addForm();
+}
+function addSearch(){
+  app.innerHTML=closeHead("Нове слово")+`<input id="q" type="text" placeholder="Почни вводити англійською" aria-label="Англійське слово" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(form.w)}">
+  <div class="card" id="box"></div>`;
+  const q=$("#q"),draw=()=>{
+    form.w=q.value;const s=norm(q.value),box=$("#box");
+    if(!s){box.innerHTML=`<p class="muted">${dictErr?"Список підказок не завантажився, але слово можна ввести повністю.":dict?"У підказках "+nWords(dict.length)+". Можна додати й те, якого немає у списку.":"Завантажую підказки…"}</p>`;return}
+    let list=suggest(s),sim=false;
+    if(!list.length){list=similar(s);sim=list.length>0}
+    const exact=list.some(x=>x.f.toLowerCase()===s);
+    box.innerHTML=(sim?`<small>Схожі слова</small>`:"")+`<div class="sugs">`+list.map(({e,f,l})=>{
+      const have=db.words.some(y=>norm(y.w)===norm(f)),hl=sim?esc(f):`<span><mark>${esc(f.slice(0,s.length))}</mark>${esc(f.slice(s.length))}</span>`;
+      return`<button data-w="${esc(f)}"><span>${hl}</span>${have?"<small>уже додано</small>":""}<small>${esc(e.pos.map(p=>POS[p[0]]).filter(Boolean).join(", "))}</small><span class="badge">${l}</span></button>`}).join("")+`</div>`+
+      (exact?"":`<button data-w="${esc(q.value.trim().replace(/\s+/g," "))}">Додати «${esc(q.value.trim())}»</button>`);
+  };
+  q.oninput=draw;
+  q.onkeydown=e=>{if(e.key==="Enter"&&norm(q.value))choose(q.value.trim().replace(/\s+/g," "))};
+  $("#box").onclick=e=>{const b=e.target.closest("[data-w]");if(b)choose(b.dataset.w)};
+  draw();dictReady.then(()=>{if(q.isConnected)draw()});q.focus();
+}
+function choose(w){
+  const have=db.words.find(y=>norm(y.w)===norm(w));
+  if(have){toast("Це слово вже є у словнику","Відкрити",()=>go("add/"+have.id));return}
+  $("#toast").hidden=true;
+  const e=findEntry(w);
+  form={...blank(),w,step:2,pos:e?e.pos[0][0]:"",lvl:e?entryLevel(e)||e.pos.map(p=>p[1]).sort()[0]:""};
+  addForm();fetchInfo();
+}
+async function fetchInfo(){
+  const f=form;if(f.ctl)f.ctl.abort();
+  const ctl=f.ctl=new AbortController(),e=findEntry(f.w),live=()=>form===f&&f.ctl===ctl&&!ctl.signal.aborted;
+  f.state="load";f.note="";sync();
+  const verb=e?e.pos.some(p=>p[0]==="v"):f.pos==="v";
+  const[t,d]=await Promise.allSettled([
+    translate(f.w,verb,ctl.signal).then(r=>{if(!live())return;f.trs=r;if(!f.dirty.tr&&r[0])f.tr=r[0];sync()}),
+    lookup(f.w,ctl.signal).then(r=>{if(!live())return;f.ipa=r.ipa||f.ipa;f.audio=r.audio||f.audio;f.senses=r.senses;f.si=0;useSense();sync()})
+  ]);
+  if(!live())return;
+  f.state="";
+  const n=[];
+  if(t.status==="rejected")n.push(t.reason.message==="quota"?"Безкоштовний ліміт перекладів на сьогодні вичерпано. Подивись у Google Перекладачі або впиши переклад вручну.":"Не вдалося отримати переклад, впиши його вручну.");
+  else if(!f.trs.length)n.push("Перекладу не знайдено, впиши його вручну.");
+  if(d.status==="rejected")n.push("Приклад і транскрипція зараз недоступні.");
+  else if(!f.senses.some(s=>s.ex)&&!f.ex)n.push("Готового прикладу немає, можна додати свій.");
+  f.note=(!navigator.onLine&&n.length?"Немає інтернету. ":"")+n.join(" ");f.failed=t.status==="rejected"||d.status==="rejected";sync();
+}
+function useSense(){const f=form,s=f.senses[f.si];if(!s)return;if(!f.dirty.ex)f.ex=s.ex;if(!f.dirty.def)f.def=s.def;if(s.pos)f.pos=s.pos}
+function addForm(){
+  const f=form;
+  app.innerHTML=closeHead(f.id?"Редагувати":"Нове слово")+`
+  <section class="card"><div class="row"><div class="grow"><div class="big">${esc(f.w)}</div><div class="muted" id="meta"></div></div><button class="icon" id="say" aria-label="Прослухати">${ICON.say}</button></div></section>
+  <div class="warn" id="note" hidden><p></p></div>
+  <button id="retry" hidden>${f.id?"Знайти переклад і приклади":"Спробувати ще раз"}</button>
+  <section class="card">
+    <label>Переклад<input id="tr" type="text" autocomplete="off" enterkeyhint="done"></label>
+    <div class="chips" id="trs" aria-label="Варіанти перекладу"></div>
+    <a class="ext" href="https://translate.google.com/?sl=en&amp;tl=uk&amp;op=translate&amp;text=${encodeURIComponent(f.w)}" target="_blank" rel="noopener noreferrer">Відкрити в Google Перекладачі</a>
+    <label>Приклад речення<textarea id="ex" lang="en" rows="2"></textarea></label>
+    <label>Визначення англійською<textarea id="def" lang="en" rows="2"></textarea></label>
+    <button id="next" hidden></button>
+  </section>
+  <button class="primary" id="save">Зберегти</button>
+  ${f.id?`<button id="del">Видалити слово</button>`:`<button id="other">Інше слово</button>`}`;
+  for(const k of["tr","ex","def"])$("#"+k).oninput=e=>{f[k]=e.target.value;f.dirty[k]=1;if(k==="tr")chips();$("#save").disabled=!f.tr.trim()};
+  $("#say").onclick=()=>say(f);
+  $("#trs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    const t=b.textContent,have=f.tr.split(",").map(s=>s.trim()).filter(Boolean);
+    f.tr=(have.includes(t)?have.filter(x=>x!==t):[...have,t]).join(", ");f.dirty.tr=1;sync()};
+  $("#next").onclick=()=>{f.si=(f.si+1)%f.senses.length;f.dirty.ex=f.dirty.def=0;useSense();sync()};
+  $("#retry").onclick=fetchInfo;
+  $("#tr").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+  $("#save").onclick=saveWord;
+  if(f.id)$("#del").onclick=()=>removeWord(f.id);
+  else $("#other").onclick=()=>{f.ctl&&f.ctl.abort();form=blank();addSearch()};
+  sync();
+}
+function chips(){
+  const f=form,have=f.tr.split(",").map(s=>s.trim());
+  $("#trs").hidden=!f.trs.length||(f.trs.length===1&&have.includes(f.trs[0]));
+  $("#trs").innerHTML=f.trs.map(t=>`<button aria-pressed="${have.includes(t)}">${esc(t)}</button>`).join("");
+}
+function sync(){
+  if(!$("#tr"))return;const f=form;
+  for(const k of["tr","ex","def"]){const el=$("#"+k);if(el.value!==f[k])el.value=f[k]}
+  $("#tr").placeholder=f.state==="load"?"Шукаю переклад…":"Впиши переклад";
+  $("#ex").placeholder=f.state==="load"?"Шукаю приклад…":"Можна додати своє речення";
+  $("#meta").textContent=[f.ipa,POS[f.pos],f.lvl].filter(Boolean).join(" · ");
+  $("#note").hidden=!f.note;$("#note p").textContent=f.note;
+  $("#retry").hidden=f.state==="load"||!(f.failed||(f.id&&!f.senses.length));
+  $("#next").hidden=f.senses.length<2;$("#next").textContent=`Інше значення (${f.si+1} з ${f.senses.length})`;
+  $("#save").disabled=!f.tr.trim();chips();
+}
+function saveWord(){
+  const f=form;if(!f.tr.trim())return;
+  const old=f.id&&db.words.find(x=>x.id===f.id);
+  const vals={w:f.w,tr:f.tr.trim(),ex:f.ex.trim(),def:f.def.trim(),ipa:f.ipa,audio:f.audio,pos:f.pos,lvl:f.lvl};
+  if(f.ctl)f.ctl.abort();
+  if(old){const back={...old};Object.assign(old,vals);if(!save()){Object.assign(old,back);return}form=null;toast("Зміни збережено");return go("words")}
+  db.words.push(cleanWord({...vals,added:Date.now()}));
+  if(!save()){db.words.pop();return}
+  broken=false;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  toast("«"+f.w+"» додано");form=blank();addSearch();window.scrollTo(0,0);
+}
+function removeWord(id){
+  const i=db.words.findIndex(x=>x.id===id);if(i<0)return;
+  const[x]=db.words.splice(i,1);save();form=null;go("words");
+  toast("«"+x.w+"» видалено","Повернути",()=>{db.words.splice(i,0,x);save();if(location.hash==="#words"||location.hash==="#home")route()});
+}
+
+/* ---------- словник ---------- */
+let filter="";
+function words(){
+  app.innerHTML=head("Слова",nWords(db.words.length))+(db.words.length?`<input id="f" type="search" placeholder="Пошук" aria-label="Пошук" value="${esc(filter)}"><section class="card list" id="list" style="gap:0"></section>`:`<section class="card"><p>Тут з'являться додані слова.</p></section>`)+`<button class="primary" data-go="add">Додати слово</button>`;
+  if(!db.words.length)return;
+  const draw=()=>{
+    const q=norm(filter),l=db.words.filter(x=>!q||norm(x.w).includes(q)||norm(x.tr).includes(q)).sort((a,b)=>b.added-a.added);
+    $("#list").innerHTML=l.map(x=>`<div class="row"><button class="item grow" data-go="add/${esc(x.id)}"><b>${esc(x.w)}</b><small>${esc(x.tr)}</small></button><span class="dots" role="img" aria-label="Рівень запам'ятовування ${x.box} з 6">${STEPS.slice(1).map((_,i)=>`<i class="${i<x.box?"on":""}"></i>`).join("")}</span><button class="icon" data-say="${esc(x.id)}" aria-label="Прослухати ${esc(x.w)}">${ICON.say}</button></div>`).join("")||`<p class="muted">Нічого не знайдено</p>`;
+  };
+  $("#f").oninput=e=>{filter=e.target.value;draw()};
+  $("#list").onclick=e=>{const b=e.target.closest("[data-say]");if(b)say(db.words.find(x=>x.id===b.dataset.say))};
+  draw();
+}
+
+/* ---------- налаштування ---------- */
+function settings(){
+  app.innerHTML=head("Налаштування")+`
+  <section class="card"><h2>Рівні в підказках</h2><div class="chips" id="lv">${LEVELS.map(l=>`<button aria-pressed="${db.levels.includes(l)}">${l}</button>`).join("")}</div></section>
+  <section class="card"><label class="switch"><span>Час у грі «Вибір із 4»</span><input type="checkbox" id="timer" ${db.timer?"checked":""}></label></section>
+  <section class="card"><h2>Резервна копія</h2><p class="muted">Слова й прогрес зберігаються лише на цьому пристрої. Час від часу зберігай їх у файл.</p>
+  <div class="row even"><button id="exp">Експорт</button><button id="imp">Імпорт</button></div><input type="file" id="file" accept=".json,application/json" hidden></section>
+  <section class="card"><h2>Джерела</h2><small>Рівні A1–B2: The CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies. Рівні C1–C2: <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener">Octanove Vocabulary Profile</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, рядки об'єднано за словом. Переклад: MyMemory. Визначення, приклади й озвучка: dictionaryapi.dev, дані Wiktionary, CC BY-SA.</small></section>
+  <small id="ver"></small>`;
+  showVersion();
+  $("#lv").onclick=e=>{const b=e.target.closest("button");if(!b)return;const l=b.textContent,on=db.levels.includes(l);
+    if(on&&db.levels.length===1)return toast("Залиш хоча б один рівень");
+    db.levels=LEVELS.filter(x=>x===l?!on:db.levels.includes(x));b.setAttribute("aria-pressed",!on);save()};
+  $("#timer").onchange=e=>{db.timer=e.target.checked;save()};
+  $("#exp").onclick=()=>{
+    const u=URL.createObjectURL(new Blob([JSON.stringify({app:APP,v:1,...db},null,1)],{type:"application/json"}));
+    const a=document.createElement("a");a.href=u;a.download="slovo-"+dayKey(Date.now())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)};
+  $("#imp").onclick=()=>$("#file").click();
+  $("#file").onchange=async e=>{
+    const file=e.target.files[0];e.target.value="";if(!file)return;
+    let j;try{j=JSON.parse(await file.text());if(j.app!==APP||!Array.isArray(j.words))throw 0}catch(_){return toast("Це не файл експорту Slovo")}
+    const inc=fix(j),before=JSON.stringify(db);let n=0;
+    for(const x of inc.words){
+      const i=db.words.findIndex(y=>norm(y.w)===norm(x.w));
+      if(i<0){if(db.words.some(y=>y.id===x.id))x.id=newId();db.words.push(x);n++}
+      else{const y=db.words[i];if(x.ok+x.bad>y.ok+y.bad)Object.assign(y,{box:x.box,due:x.due,ok:x.ok,bad:x.bad})}
+    }
+    for(const[k,v]of Object.entries(inc.days||{}))db.days[k]=Math.max(db.days[k]||0,v);
+    if(!save()){Object.assign(db,JSON.parse(before));return}
+    broken=false;toast(n?"Імпортовано: "+nWords(n):"Нових слів у файлі немає");
+  };
+}
+function showVersion(){const el=$("#ver");if(!window.caches||!el)return;caches.keys().then(k=>{const v=k.find(x=>x.startsWith(APP+"::"));if(v)el.textContent="Версія "+v.split("::")[1]})}
+
+/* ---------- ігри ---------- */
+function play(kind){
+  const g=GAMES[kind];if(!g||db.words.length<g.min)return go("home");
+  const timers=new Set();
+  game={kind,ok:0,all:0,missed:new Map(),stopped:false,
+    stop(){this.stopped=true;timers.forEach(clearTimeout)},
+    later(fn,ms){const me=this,t=setTimeout(()=>{timers.delete(t);if(!me.stopped)fn()},ms);timers.add(t);return t},
+    cancel(t){clearTimeout(t);timers.delete(t)},
+    mark(x,ok){this.all++;if(ok)this.ok++;else this.missed.set(x.id,x);grade(x,ok)}};
+  ({cards:playCards,quiz:playQuiz,pairs:playPairs,gap:playGap})[kind](game);
+}
+const frame=(G,p,body)=>{app.innerHTML=closeHead(GAMES[G.kind].name)+`<div class="bar" role="progressbar" aria-label="Прогрес" aria-valuenow="${Math.round(p*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p*100}%"></i></div>`+body};
+function finish(G,extra=""){
+  const p=G.all?G.ok/G.all:0,m=[...G.missed.values()];
+  app.innerHTML=closeHead(GAMES[G.kind].name)+`<section class="card q"><div class="big">${G.ok} з ${G.all}</div><p>${p===1?"Без жодної помилки!":p>=.7?"Добрий результат":"Ці слова ще повторимо"}</p>${extra}</section>
+  ${m.length?`<section class="card"><h2>Варто повторити</h2>${m.map(x=>`<div><b>${esc(x.w)}</b><br><small>${esc(x.tr)}</small></div>`).join("")}</section>`:""}
+  <button class="primary" id="again">Ще раз</button><button data-close>На головну</button>`;
+  $("#again").onclick=route;
+}
+function playCards(G){
+  const queue=pick(10),total=queue.length,seen=new Set();let done=0;
+  const show=()=>{
+    if(!queue.length)return finish(G);
+    const x=queue[0];
+    frame(G,done/total,`<button class="card flash" id="flip"><div class="big">${esc(x.w)}</div>${x.ipa?`<div class="muted">${esc(x.ipa)}</div>`:""}<small>Торкнись, щоб побачити переклад</small></button><button id="say">Прослухати</button>`);
+    $("#say").onclick=()=>say(x);
+    $("#flip").onclick=()=>{
+      frame(G,done/total,`<section class="card flash"><div class="muted">${esc(x.w)}</div><div class="big">${esc(x.tr)}</div>${x.ex?`<p lang="en">${esc(x.ex)}</p>`:x.def?`<p class="muted" lang="en">${esc(x.def)}</p>`:""}</section>
+      <div class="row even"><button class="pink" id="no">Не знаю</button><button class="primary" id="yes">Знаю</button></div><button id="say">Прослухати</button>`);
+      $("#say").onclick=()=>say(x);
+      const ans=ok=>{
+        queue.shift();
+        if(!seen.has(x.id)){seen.add(x.id);G.mark(x,ok)}
+        if(ok)done++;else queue.splice(Math.min(3,queue.length),0,x);
+        show();
+      };
+      $("#no").onclick=()=>ans(false);$("#yes").onclick=()=>ans(true);
+    };
+  };
+  show();
+}
+function playQuiz(G){
+  const list=pick(10);let i=0,run=0,best=0;
+  const show=()=>{
+    if(i>=list.length)return finish(G,`<small>Найдовша серія: ${best}</small>`);
+    const x=list[i],toUk=Math.random()<.5,A=toUk?"tr":"w",B=toUk?"w":"tr",seen=new Set([norm(x[A])]);
+    const others=shuffle(db.words.filter(y=>y.id!==x.id&&norm(y[B])!==norm(x[B]))).sort((a,b)=>(b.pos===x.pos)-(a.pos===x.pos)).filter(y=>!seen.has(norm(y[A]))&&seen.add(norm(y[A]))).slice(0,3);
+    const opts=shuffle([x,...others]);
+    frame(G,i/list.length,`${db.timer?`<div class="bar time" aria-hidden="true"><i id="clock"></i></div>`:""}<section class="card q"><div class="big">${esc(x[B])}</div><small>${run>1?"Серія: "+run:toUk?"Обери переклад":"Обери англійське слово"}</small></section><div class="opts">${opts.map((o,n)=>`<button data-n="${n}">${esc(o[A])}</button>`).join("")}</div><div id="after"></div>`);
+    let over=false,t=0;
+    const end=n=>{
+      if(over)return;over=true;G.cancel(t);
+      const c=$("#clock");if(c)c.getAnimations().forEach(a=>a.pause());
+      const ok=n>=0&&opts[n]===x;G.mark(x,ok);run=ok?run+1:0;best=Math.max(best,run);
+      $$(".opts button").forEach((b,k)=>{b.disabled=true;b.style.opacity=1;if(opts[k]===x)b.classList.add("good");else if(k===n)b.classList.add("bad")});
+      i++;
+      if(ok)G.later(show,700);
+      else{$("#after").innerHTML=`<div class="card">${n<0?"<b>Час вийшов</b>":""}<p><b>${esc(x.w)}</b>: ${esc(x.tr)}</p><button class="primary">Далі</button></div>`;$("#after button").onclick=show;$("#after").scrollIntoView({block:"nearest"})}
+    };
+    $(".opts").onclick=e=>{const b=e.target.closest("button");if(b)end(+b.dataset.n)};
+    if(db.timer){$("#clock").animate([{width:"100%"},{width:"0%"}],{duration:1e4,fill:"forwards"});t=G.later(()=>end(-1),1e4)}
+  };
+  show();
+}
+function playPairs(G){
+  const s1=new Set(),s2=new Set();
+  const list=pick(db.words.length).filter(x=>!s1.has(norm(x.tr))&&!s2.has(norm(x.w))&&s1.add(norm(x.tr))&&s2.add(norm(x.w))).slice(0,10);
+  const size=list.length>=8?Math.ceil(list.length/2):5,rounds=[];
+  for(let i=0;i<list.length;i+=size)rounds.push(list.slice(i,i+size));
+  if(rounds.length>1&&rounds.at(-1).length<3)rounds.pop();
+  const n=rounds.flat().length;let r=0,done=0;
+  const show=()=>{
+    if(r>=rounds.length)return finish(G);
+    const set=rounds[r],L=shuffle(set),R=shuffle(set),failed=new Set();let left=set.length,a=null,b=null;
+    frame(G,done/n,`<div class="pairs">${L.map((x,i)=>`<button data-s="a" data-id="${esc(x.id)}">${esc(x.w)}</button><button data-s="b" data-id="${esc(R[i].id)}">${esc(R[i].tr)}</button>`).join("")}</div>`);
+    $(".pairs").onclick=e=>{
+      const el=e.target.closest("button");if(!el||el.disabled)return;
+      const was=el.dataset.s==="a"?a:b;if(was)was.classList.remove("sel");
+      const now=was===el?null:el;if(now)now.classList.add("sel");
+      if(el.dataset.s==="a")a=now;else b=now;
+      if(!a||!b)return;
+      const p=[a,b];a=b=null;p.forEach(q=>q.classList.remove("sel"));
+      const x=set.find(y=>y.id===p[0].dataset.id);
+      if(p[0].dataset.id===p[1].dataset.id){
+        p.forEach(q=>{q.disabled=true;q.classList.add("good","done")});
+        G.mark(x,!failed.has(x.id));done++;$(".bar i").style.width=done/n*100+"%";
+        if(!--left){r++;G.later(show,600)}
+      }else{failed.add(x.id);p.forEach(q=>q.classList.add("bad"));G.later(()=>p.forEach(q=>q.classList.remove("bad")),600)}
+    };
+  };
+  show();
+}
+function playGap(G){
+  const gapOf=x=>x.ex&&findForm(x.w,x.ex);
+  const withEx=pick(10,gapOf),list=[...withEx,...pick(10-withEx.length,x=>!gapOf(x))];let i=0;
+  const show=()=>{
+    if(i>=list.length)return finish(G);
+    const x=list[i],m=gapOf(x),answer=m?m.s:x.w;let hints=0,over=false;
+    let q;
+    if(m)q=`<p class="gapline" lang="en">${esc(x.ex.slice(0,m.i))}<span class="gap" id="hole">&nbsp;</span>${esc(x.ex.slice(m.i+m.s.length))}</p><small>${esc(x.tr)}</small>`;
+    else{const d=x.def&&findForm(x.w,x.def),def=d?x.def.slice(0,d.i)+"…"+x.def.slice(d.i+d.s.length):x.def;
+      q=`<div class="big">${esc(x.tr)}</div>${def?`<p lang="en">${esc(def)}</p>`:""}<span class="gap" id="hole">&nbsp;</span>`}
+    frame(G,i/list.length,`<section class="card q">${q}</section><form id="gf" class="card"><input id="g" type="text" lang="en" placeholder="Впиши слово" aria-label="Пропущене слово" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row even"><button type="button" id="hint">Підказка</button><button class="primary" id="chk">Перевірити</button></div></form><div id="after"></div>`);
+    const inp=$("#g");inp.focus({preventScroll:true});
+    const end=ok=>{
+      over=true;G.mark(x,ok);i++;$("#hole").textContent=answer;$("#gf").hidden=true;
+      $("#after").innerHTML=`<section class="card"><h2>${ok?"Правильно":"Правильна відповідь: "+esc(answer)}</h2>${ok&&norm(inp.value)!==norm(answer)?`<small>У реченні форма «${esc(answer)}»</small>`:""}${hints&&!ok?"<small>Зараховано як помилку, бо слово відкрито підказками</small>":""}<div class="row even"><button id="say">Прослухати</button><button class="primary" id="nx">Далі</button></div></section>`;
+      $("#say").onclick=()=>say(x);$("#nx").onclick=show;$("#nx").focus();
+    };
+    $("#hint").onclick=()=>{hints++;if(hints>=answer.length)return end(false);$("#hole").textContent=answer.slice(0,hints)+"…";inp.focus()};
+    $("#gf").onsubmit=e=>{e.preventDefault();if(over)return;const v=norm(inp.value);if(!v)return;
+      const e2=findEntry(x.w),alts=e2?e2.forms.map(norm):[];
+      end(v===norm(answer)||v===norm(x.w)||alts.includes(v))};
+  };
+  show();
+}
+
+window.addEventListener("hashchange",route);
+window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{Object.assign(db,fix(JSON.parse(e.newValue)));if(!game&&!location.hash.startsWith("#add"))route()}catch(_){}}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&/^#?(home)?$/.test(location.hash))route()});
+route();
+
+if("serviceWorker" in navigator){
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)$("#update").hidden=false;had=true;showVersion()});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
